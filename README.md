@@ -13,6 +13,6 @@ Page: https://stuartdrew.github.io/swim-temps/
 - **The run is red at "Flag a failed collection":** no WaveNet readings came through. Open the "npm run fetch" step to see why. The page keeps the last readings, with their times.
 - **It can't save the readings:** in **Settings > Actions > General**, set Workflow permissions to **Read and write**.
 
-GitHub can start scheduled jobs late when it is busy. The next run fills in any readings that were missed for the WaveNet buoys. Felixstowe only offers its newest reading, so it can have gaps.
+GitHub can start scheduled jobs late when it is busy. The next run fills in any readings that were missed for the other buoys. Felixstowe and Sizewell only offer their newest reading, so they can have gaps.
 
 Data: Cefas WaveNet and the National Network of Regional Coastal Monitoring Programmes. Readings are not quality-controlled.
