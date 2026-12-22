@@ -1,4 +1,4 @@
-# Cold swim log
+# Kelly's Cold Swim Log
 
 Sea temperatures for East Anglian beaches, with an optional swim diary kept in the visitor's own browser.
 About every half hour a GitHub job reads the buoys and updates the page. Each logged swim uses the reading closest to its time.
