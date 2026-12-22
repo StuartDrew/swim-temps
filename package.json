@@ -1,0 +1,7 @@
+{
+  "name": "swim-temps",
+  "private": true,
+  "type": "module",
+  "scripts": { "fetch": "node scripts/fetch.mjs" },
+  "dependencies": { "playwright-core": "1.63.0" }
+}

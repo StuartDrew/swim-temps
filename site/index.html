@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Cold swim log</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#06262b);--ink:light-dark(#0b2f35,#e8f6f4);--soft:light-dark(#4b686c,#a5c4c5);--line:light-dark(#c5d8d8,#28525a);--sea:#0d5560;--deep:#083c45;--foam:light-dark(#dff2ee,#0d3941);--hot:#ff6a4d;--err:light-dark(#b3261e,#ffb4a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Gabarito,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+.band{padding:32px max(5vw,16px)}.in{max-width:1000px;margin:auto}
+h1,h2,p{margin:0}h2{font-size:28px;line-height:1.1;margin-bottom:16px}
+button,.btn{font-family:inherit;font-size:17px;font-weight:600;line-height:1.2;min-height:44px;padding:10px 18px;border-radius:22px;border:2px solid var(--ink);background:none;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.main{background:var(--hot);border-color:var(--hot);color:#2b0a03;font-size:19px;min-height:52px;border-radius:26px;padding-inline:28px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.hero{background:#bfe5e4;color:#083c45;position:relative;overflow:hidden;height:380px}
+.hero .in{position:relative;z-index:1;padding:24px max(5vw,16px) 0;max-width:1090px}
+.hero h1{font-size:34px;line-height:1.05;font-weight:800}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.now{position:absolute;z-index:1;left:0;right:0;bottom:20px;color:#fff;padding:0 max(5vw,16px)}
+#big.range{font-size:62px}.now div{max-width:1000px;margin:auto}
+#big{font-size:88px;font-weight:800;line-height:.95;display:block}
+#bigNote{font-size:17px;max-width:34ch;display:block}
+@keyframes bob{50%{transform:translateY(7px)}}.bob{animation:bob 4s ease-in-out infinite}
+</style>
+<header class="hero">
+<svg viewBox="0 0 800 380" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<circle cx="655" cy="62" r="34" fill="#fff6d8"/>
+<path d="M0 150Q150 126 330 140T800 128V200H0Z" fill="#92cfcf"/>
+<path d="M0 172Q100 154 200 170T400 170T600 170T800 166V380H0Z" fill="#2b8791"/>
+<g class="bob"><path d="M572 214q8-26 42-26t44 26v26h-86z" fill="#e9b796"/><path d="M636 190q20 4 22 26v24h-20z" fill="#cf9270"/>
+<circle cx="615" cy="146" r="25" fill="#f3c5a6"/><path d="M626 124q16 10 14 26-3 14-16 20 8-22 2-46z" fill="#d99f7d"/>
+<path d="M588 143q-1-34 27-34t27 34q-27-9-54 0z" fill="#ff6a4d"/><path d="M586 146q29-12 58 0v-10q-29-12-58 0z" fill="#d8432a"/><circle cx="615" cy="105" r="10" fill="#fff"/>
+<path d="M605 156q8 7 17 0" fill="none" stroke="#7a3d25" stroke-width="3" stroke-linecap="round"/><circle cx="606" cy="148" r="2.5" fill="#3b1d12"/><circle cx="623" cy="148" r="2.5" fill="#3b1d12"/></g>
+<path d="M0 214Q100 194 200 214T400 214T600 214T800 214V380H0Z" fill="#0d5560"/>
+<path d="M548 211q30-14 66-5t74 2" fill="none" stroke="#dff2ee" stroke-width="5" stroke-linecap="round"/>
+<path d="M0 300Q100 282 200 300T400 300T600 300T800 300V380H0Z" fill="#083c45"/>
+</svg>
+<div class="in"><h1>Cold swim log</h1></div>
+<div class="now" aria-live="polite"><div><span id="big">–</span><span id="bigNote">Loading the latest readings.</span></div></div>
+</header>
+
+<style>
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.wide{grid-column:1/-1}
+label,legend{font-weight:600;display:block;margin-bottom:6px;padding:0}
+input:not([type=radio]),select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:9px 12px;min-height:48px}
+fieldset{border:0;margin:0;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts label{margin:0;position:relative}
+.opts input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
+.opts span{display:flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:22px;font-weight:400}
+.opts input:checked+span{background:var(--sea);border-color:var(--sea);color:#fff}
+.opts input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+.help{font-size:15px;color:var(--soft);margin-top:6px}
+.buoy{background:var(--foam);border-radius:16px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.buoy p{flex:1 1 240px}.act{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#err{color:var(--err);font-weight:600}
+@media(max-width:520px){form{gap:18px 12px}}
+</style>
+<main>
+<style>
+#temps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));column-gap:40px}
+#temps li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:2px 16px;padding:14px 0;border-top:2px solid var(--line)}
+#temps b{font-size:34px;line-height:1.1;font-weight:800;grid-row:span 2}#temps strong{font-size:18px}
+#temps a{color:inherit;display:inline-block;padding:10px 0}
+#age{margin-bottom:16px}#age.old{color:var(--err);font-weight:600}
+</style>
+<section class="band"><div class="in"><h2>Sea temperatures</h2><div class="act" style="margin-bottom:16px"><p id="age" role="status" style="margin:0"></p><button type="button" id="again">Refresh</button></div><ul id="temps"></ul>
+<p class="help">Readings come from buoys a little way offshore, so the shallows can be colder, especially after a cold night. Data: <a href="https://wavenet.cefas.co.uk/" style="color:inherit">Cefas WaveNet</a> and the <a href="https://coastalmonitoring.org/" style="color:inherit">National Network of Regional Coastal Monitoring Programmes</a>. Not quality-controlled.</p></div></section>
+<section class="band"><div class="in"><h2 id="formTitle">Log a swim</h2><p style="margin:-8px 0 20px">Optional. Your swims stay on this phone, in this browser.</p>
+<form id="f" novalidate>
+<div class="wide"><label for="beach">Beach</label><select id="beach"></select></div>
+<div class="wide" id="otherBox" hidden><label for="other">Name of the place</label><input id="other" maxlength="60" autocomplete="off"></div>
+<div class="wide buoy" id="buoyBox"><p id="buoyText"></p><a class="btn" id="buoyLink" target="_blank" rel="noopener" href="https://wavenet.cefas.co.uk/text-summary">Open live reading</a></div>
+<div><label for="buoy">Buoy, °C</label><input id="buoy" inputmode="decimal" autocomplete="off" maxlength="5"></div>
+<div><label for="own">My thermometer, °C</label><input id="own" inputmode="decimal" autocomplete="off" maxlength="5"></div>
+<p class="wide help" id="calc" style="margin-top:-8px"></p>
+<div><label for="mins">Minutes in</label><input id="mins" inputmode="numeric" autocomplete="off" maxlength="3"></div>
+<div><label for="when">When</label><input id="when" type="datetime-local"><p class="help">Blank means now.</p></div>
+<fieldset class="wide"><legend>Wearing</legend><div class="opts" id="kit"></div></fieldset>
+<fieldset class="wide"><legend>How it felt</legend><div class="opts" id="feel"></div></fieldset>
+<div class="wide"><label for="note">Notes</label><textarea id="note" rows="2" maxlength="500"></textarea></div>
+<p class="wide" id="err" role="alert" hidden></p>
+<div class="wide act"><button class="main" id="save">Save swim</button><button type="button" id="cancel" hidden>Cancel edit</button></div>
+</form></div></section>
+
+<style>
+.log{background:var(--foam)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.sum b{display:block;font-size:40px;line-height:1.05;font-weight:800}
+#list{list-style:none;margin:0 0 20px;padding:0}
+#list li{border-top:2px solid var(--line);padding:16px 0;display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 16px}
+.t{font-size:30px;font-weight:800;line-height:1.1}.bar{height:8px;border-radius:4px;background:var(--line);margin-top:6px}.bar i{display:block;height:100%;border-radius:4px;background:var(--hot)}
+#list strong{font-size:19px}#list p{overflow-wrap:anywhere}#list .act{grid-column:2;gap:8px;margin-top:8px}
+#list button{border-width:1px;padding:6px 14px}
+.empty{font-size:19px;max-width:44ch;margin-bottom:20px}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:440px;margin:auto;background:#083c45;color:#fff;border-radius:16px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5}
+#toast button{color:#fff;border-color:#fff}
+</style>
+<section class="band log"><div class="in"><h2>My swims</h2>
+<div class="sum" id="sum" hidden></div>
+<p class="empty" id="empty">Nothing logged yet. After your first swim, it will show up here with the temperature and your time.</p>
+<ul id="list"></ul>
+<div class="act"><button type="button" id="copy">Copy log as a table</button><p class="help" id="status" role="status"></p></div>
+</div></section>
+
+<style>.safe{background:var(--deep);color:#fff}.safe ul{margin:0;padding-left:20px;max-width:66ch}.safe li{margin-bottom:8px}</style>
+<section class="band safe"><div class="in"><h2>Before you get in</h2><ul>
+<li>Swim with someone, and check the tide and waves as well as the temperature.</li>
+<li>Water below 15°C can trigger cold water shock. Walk in slowly and get your breathing steady before you swim.</li>
+<li>If you're struggling, float on your back until your breathing settles.</li>
+<li>Get out while you still feel good. You keep cooling after you're out, so dry off and layer up straight away.</li>
+<li>Shivering hard, slurring or fumbling means get out and get warm. In an emergency, call 999 and ask for the Coastguard.</li>
+</ul></div></section></main>
+<div id="toast" role="status" hidden><span></span><button type="button">Undo</button></div>
+
+<script>
+{
+const W='https://wavenet.cefas.co.uk/details/';
+let R={"north": {"t": 8.1, "at": "2026-12-22T14:00Z"}, "blak": {"t": 8.3, "at": "2026-12-22T14:00Z"}, "happ": {"t": 7.7, "at": "2026-12-22T14:00Z"}, "lowe": {"t": 8.5, "at": "2026-12-22T13:01Z"}, "sout": {"t": 9.2, "at": "2026-12-22T14:00Z"}, "size": {"t": 9.1, "at": "2026-12-22T14:00Z"}, "feli": {"t": 8.0, "at": "2026-12-22T14:00Z"}}; // starting values, replaced by readings.json
+const B={north:['North Well',W+'359/EXT'],blak:['Blakeney Overfalls',W+'362/EXT'],happ:['Happisburgh',W+'365/EXT'],lowe:['Lowestoft',W+'364/EXT'],sout:['Southwold Approach',W+'STHWOLDWN/INT'],size:['Sizewell',W+'SIZEWELDWR/INT'],feli:['Felixstowe','https://coastalmonitoring.org/realtimedata/?chart=125&tab=waves']};
+const fresh=k=>Date.now()-new Date(R[k].at)<864e5,ago=k=>new Date(R[k].at).toLocaleString('en-GB',{timeZone:'Europe/London',weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const P=[['Hunstanton','north'],['Brancaster','north'],['Wells-next-the-Sea','blak'],['Sheringham','blak'],['Cromer','blak'],['Mundesley','happ'],['Sea Palling','happ'],['Gorleston','lowe'],['Lowestoft','lowe'],['Southwold','sout'],['Walberswick','sout'],['Thorpeness','size'],['Aldeburgh','size'],['Felixstowe','feli'],['Frinton','feli']];
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const radios=(id,a)=>$(id).innerHTML=a.map((x,i)=>`<label><input type="radio" name="${id}" id="${id}${i}" value="${x}"><span>${x}</span></label>`).join('');
+radios('kit',['Swimsuit','Gloves and boots','Wetsuit']);radios('feel',['Lovely','Fine','Hard work','Too cold']);
+$('beach').innerHTML='<option value="">Choose a beach</option>'+P.map(p=>`<option>${p[0]}</option>`).join('')+'<option value="*">Somewhere else</option>';
+const since=k=>{const m=Math.max(0,Math.round((Date.now()-new Date(R[k].at))/6e4));return m<60?m+' min ago':m<1440?Math.round(m/60)+' hr ago':'over a day old'};
+function board(msg){
+  $('temps').innerHTML=Object.keys(B).map(k=>`<li><b>${R[k].t.toFixed(1)}°</b><strong>${P.filter(p=>p[1]===k).map(p=>p[0]).join(', ')}</strong><p class="help" style="margin:0">${B[k][0]} buoy, ${ago(k)} (${since(k)}). <a href="${esc(B[k][1])}" target="_blank" rel="noopener">See it live</a></p></li>`).join('');
+  const old=Object.keys(R).some(k=>!fresh(k));$('age').className=old||msg?'old':'';
+  $('age').textContent=msg||(old?'Some of these readings are over a day old. Tap "See it live" for the current temperature.':'Newest readings in °C, north to south.');
+}
+async function refresh(){
+  $('again').disabled=true;let msg='';
+  try{const x=await fetch('readings.json?t='+Date.now(),{cache:'no-store'});if(!x.ok)throw 0;const j=await x.json();
+    for(const k in R)if(typeof j[k]?.t==='number'&&!isNaN(new Date(j[k].at)))R[k]={t:j[k].t,at:j[k].at};
+    if(!editing&&auto!==''&&$('buoy').value===auto){const p=P.find(x=>x[0]===$('beach').value);$('buoy').value=auto=p&&fresh(p[1])?R[p[1]].t.toFixed(1):''}
+  }catch{msg='Could not get newer readings. Check your signal and try again.'}
+  $('again').disabled=false;board(msg);calc();
+}
+let auto='';
+const num=v=>{v=String(v).trim().replace(',','.');return v===''?null:/^-?\d+(\.\d+)?$/.test(v)?+v:NaN};
+const deg=n=>n.toFixed(1)+'°',radio=n=>document.querySelector(`[name=${n}]:checked`)?.value||'';
+const setRadio=(n,v)=>document.querySelectorAll(`[name=${n}]`).forEach(e=>e.checked=e.value===v);
+const pad=n=>String(n).padStart(2,'0'),stamp=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const temp=s=>s.own??s.est??s.buoy;
+const KEY='swimlog.unsynced.v1';
+let local={},editing=null,canStore=true;
+try{local=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(local));canStore=true}catch{canStore=false}};
+const all=()=>Object.values(local).sort((a,b)=>a.when<b.when?1:-1);
+const place=()=>$('beach').value==='*'?$('other').value.trim():$('beach').value;
+
+function work(){
+  const b=num($('buoy').value),o=num($('own').value),pl=place();
+  const d=all().filter(s=>s.place===pl&&s.id!==editing&&s.own!=null&&s.buoy!=null).map(s=>s.own-s.buoy);
+  const off=d.length?d.reduce((x,y)=>x+y,0)/d.length:null;
+  const est=b!=null&&!isNaN(b)&&off!=null?Math.round((b+off)*10)/10:null;
+  return{b,o,off,n:d.length,est,t:o!=null&&!isNaN(o)?o:est??(isNaN(b)?null:b)};
+}
+function calc(){
+  const v=$('beach').value,p=P.find(x=>x[0]===v),q=p&&B[p[1]];
+  $('otherBox').hidden=v!=='*';
+  $('buoyText').textContent=q?`Nearest buoy: ${q[0]}. It read ${R[p[1]].t.toFixed(1)}°C on ${ago(p[1])}.${fresh(p[1])?'':' That is over a day old, so check the live one.'}`:v==='*'?'Find the closest buoy in the full list.':'Choose a beach to get its nearest buoy.';
+  $('buoyLink').href=q?q[1]:'https://wavenet.cefas.co.uk/text-summary';
+  const w=work();
+  $('big').textContent=w.t==null?'–':deg(w.t)+'C';
+  let note='Across the coast at the last reading. Choose a beach for its own temperature.';
+  $('big').className=w.t==null?'range':'';if(w.t==null){const a=Object.values(R).map(x=>x.t);$('big').textContent=Math.min(...a).toFixed(1)+'–'+Math.max(...a).toFixed(1)+'°C'}
+  if(w.t!=null){
+    const near=all().filter(s=>s.id!==editing&&Math.abs(temp(s)-w.t)<=1).map(s=>s.mins).sort((a,b)=>a-b);
+    note=(w.o!=null&&!isNaN(w.o)?'By your thermometer. ':w.est!=null?'Estimated at the beach. ':'At the buoy. ')+(near.length?`Your usual time near this: ${near[near.length>>1]} min.`:'You have no swims logged near this temperature.');
+  }
+  $('bigNote').textContent=note;
+  $('calc').textContent=w.off!=null?`At ${place()}, your thermometer averages ${Math.abs(w.off).toFixed(1)}° ${w.off<0?'below':'above'} the buoy (${w.n} ${w.n===1?'swim':'swims'}).`:'Fill in either one. Log both and the app learns how your beach differs from the buoy.';
+}
+function draw(){
+  const a=all();$('empty').hidden=!!a.length;$('sum').hidden=!a.length;$('copy').hidden=!a.length;
+  if(a.length)$('sum').innerHTML=[[a.length,a.length===1?'swim':'swims'],[a.reduce((x,s)=>x+s.mins,0),'minutes in'],[deg(Math.min(...a.map(temp))),'coldest']].map(x=>`<div><b>${esc(x[0])}</b>${x[1]}</div>`).join('');
+  $('list').innerHTML=a.map(s=>{const t=temp(s),d=new Date(s.when);return `<li><div><div class="t">${deg(t)}</div><div class="bar"><i style="width:${Math.max(4,Math.min(100,t*5))}%"></i></div></div><div><strong>${esc(s.place)}, ${esc(s.mins)} min</strong><p>${esc(d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}))}</p><p class="help">${esc([s.own!=null?'Thermometer':s.est!=null?'Estimate':'Buoy reading',s.kit,s.feel].filter(Boolean).join(' · '))}</p>${s.note?`<p>${esc(s.note)}</p>`:''}</div><div class="act"><button type="button" data-e="${esc(s.id)}">Edit</button><button type="button" data-d="${esc(s.id)}">Delete</button></div></li>`}).join('');
+  calc();
+}
+const say=t=>$('status').textContent=t;
+function status(){say(canStore?'':'This browser is not letting the page save. Copy your log before you close it.')}
+function put(s){local[s.id]=s;keep();draw();status()}
+let tt;function toast(t,fn){const e=$('toast');e.firstElementChild.textContent=t;e.lastElementChild.hidden=!fn;e.lastElementChild.onclick=()=>{e.hidden=true;fn()};e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,8000)}
+function fill(s){const known=P.some(p=>p[0]===s?.place);$('beach').value=s?(known?s.place:'*'):$('beach').value;$('other').value=s&&!known?s.place:s?'':$('other').value;for(const k of['buoy','own','mins','when','note'])$(k).value=s?.[k]??'';setRadio('kit',s?.kit);setRadio('feel',s?.feel);mode();calc()}
+function mode(){$('formTitle').textContent=editing?'Edit swim':'Log a swim';$('save').textContent=editing?'Save changes':'Save swim';$('cancel').hidden=!editing;$('err').hidden=true}
+$('beach').addEventListener('input',()=>{const p=P.find(x=>x[0]===$('beach').value),b=$('buoy');if(b.value===''||b.value===auto)b.value=auto=p&&fresh(p[1])?R[p[1]].t.toFixed(1):''});
+$('f').addEventListener('input',calc);
+$('cancel').onclick=()=>{editing=null;fill()};
+$('f').addEventListener('submit',e=>{e.preventDefault();
+  const w=work(),m=num($('mins').value),pl=place(),bad=(id,t)=>{$('err').textContent=t;$('err').hidden=false;$(id).focus()},ok=x=>x==null||(x>=-3&&x<=35);
+  if(!pl)return bad($('beach').value==='*'?'other':'beach','Choose where you swam.');
+  if(!ok(w.b))return bad('buoy','Check the buoy temperature. It should be a number in °C.');
+  if(!ok(w.o))return bad('own','Check your thermometer reading. It should be a number in °C.');
+  if(w.b==null&&w.o==null)return bad('buoy','Add the buoy reading or your own thermometer reading.');
+  if(!(m>0&&m<=600))return bad('mins','Add how many minutes you were in.');
+  const s={id:editing||'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),place:pl,buoy:w.b,own:w.o,est:w.o==null?w.est:null,mins:Math.round(m),when:$('when').value||stamp(new Date()),kit:radio('kit'),feel:radio('feel'),note:$('note').value.trim()};
+  const was=editing;editing=null;put(s);fill();toast(was?'Changes saved.':'Swim saved.');
+});
+$('list').addEventListener('click',async e=>{
+  const E=e.target.dataset.e,D=e.target.dataset.d,s=all().find(x=>x.id===(E||D));if(!s)return;
+  if(E){editing=E;fill(s);$('formTitle').scrollIntoView();return}
+  delete local[D];keep();if(editing===D){editing=null;fill()}draw();status();toast('Swim deleted.',()=>put(s));
+});
+$('copy').onclick=async()=>{const q=v=>{v=String(v??'');return/^[=+@]/.test(v)?"'"+v:v},r=[['When','Place','Buoy °C','Thermometer °C','Estimate °C','Minutes','Wearing','Felt','Notes'],...all().map(s=>[s.when.replace('T',' '),s.place,s.buoy,s.own,s.est,s.mins,s.kit,s.feel,s.note])];
+  try{await navigator.clipboard.writeText(r.map(x=>x.map(v=>q(v).replace(/[\t\n\r]+/g,' ')).join('\t')).join('\n'));toast('Copied. Paste it into any spreadsheet.')}catch{toast('Copying was blocked by this browser.')}};
+board();draw();status();refresh();
+$('again').onclick=refresh;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+setInterval(()=>{if(!document.hidden)refresh()},6e5);
+}
+</script></body></html>
