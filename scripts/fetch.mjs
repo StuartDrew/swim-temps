@@ -1,60 +1,76 @@
-// Reads the latest sea temperatures and writes site/readings.json.
-// A buoy that is missing or gives an odd value keeps its last good reading.
+// Reads recent sea temperatures and writes site/readings.json.
+// Each buoy has its newest reading (t, at) and four days of history (h).
+// A buoy that can't be read keeps what it had.
 import { readFile, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 
 const FILE = new URL('../site/readings.json', import.meta.url);
-const WAVENET = 'https://wavenet.cefas.co.uk/text-summary';
+const WAVENET = 'https://wavenet.cefas.co.uk';
 const FELIXSTOWE = 'https://coastalmonitoring.org/realtimedata/?chart=125&tab=waves';
 const BUOYS = {
   north: '/details/359/EXT', blak: '/details/362/EXT', happ: '/details/365/EXT', lowe: '/details/364/EXT',
   sout: '/details/STHWOLDWN/INT', size: '/details/SIZEWELDWR/INT',
 };
+const MONTHS = 'JanFebMarAprMayJunJulAugSepOctNovDec';
 
 const number = s => { const m = /(-?\d+(?:\.\d+)?)\s*$/.exec((s ?? '').trim()); return m ? +m[1] : null; };
-const time = s => { const m = /(\d\d)[/-](\d\d)[/-](\d{4})\s+(\d\d):(\d\d)/.exec(s ?? ''); return m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}Z` : null; };
+function time(s) {
+  let m = /(\d\d)-([A-Z][a-z]{2})-(\d\d)\s+(\d\d):(\d\d)/.exec(s ?? '');          // 22-Dec-26 17:02
+  if (m) return `20${m[3]}-${String(MONTHS.indexOf(m[2]) / 3 + 1).padStart(2, '0')}-${m[1]}T${m[4]}:${m[5]}Z`;
+  m = /(\d\d)-(\d\d)-(\d{4})\s+(\d\d):(\d\d)/.exec(s ?? '');                       // 22-12-2026 17:30
+  return m ? `${m[3]}-${m[2]}-${m[1]}T${m[4]}:${m[5]}Z` : null;
+}
+const median = a => [...a].sort((x, y) => x - y)[a.length >> 1];
 
-const old = JSON.parse(await readFile(FILE, 'utf8'));
-const next = structuredClone(old);
+const data = JSON.parse(await readFile(FILE, 'utf8'));
 const problems = [];
 
-function accept(key, t, at) {
-  const age = Date.now() - new Date(at), prev = old[key];
-  if (t === null || at === null || !(age > -36e5)) return problems.push(`${key}: no usable reading`);
-  if (t < -2 || t > 28) return problems.push(`${key}: ${t} is out of range`);
-  if (new Date(at) < new Date(prev.at)) return;
-  if (new Date(at) - new Date(prev.at) < 864e5 && Math.abs(t - prev.t) > 4) return problems.push(`${key}: jumped from ${prev.t} to ${t}`);
-  next[key] = { t, at };
-  console.log(key, t, at);
+function merge(key, rows) {
+  const now = Date.now(), old = data[key];
+  const seen = new Map((old.h ?? [[old.at, old.t]]).map(r => [r[0], r[1]]));
+  let good = 0;
+  for (const [timeText, tempText] of rows) {
+    const at = time(timeText), t = number(tempText);
+    if (at && t !== null && t >= -2 && t <= 28 && new Date(at) - now < 6e5) { seen.set(at, t); good++; }
+  }
+  if (!good) return problems.push(`${key}: no usable readings`);
+  let h = [...seen].filter(r => now - new Date(r[0]) < 4 * 864e5).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+  // Drop spikes: anything more than 2.5 degrees from the readings around it.
+  h = h.filter((r, i) => Math.abs(r[1] - median(h.slice(Math.max(0, i - 4), i + 5).map(x => x[1]))) <= 2.5);
+  if (!h.length) return problems.push(`${key}: nothing recent`);
+  data[key] = { t: h[0][1], at: h[0][0], h };
+  console.log(key, h[0][1], h[0][0], `${h.length} readings`);
 }
 
+// Every row of the biggest table that has a sea temperature column, as [time, temperature] text.
+const readTable = () => {
+  let best = [];
+  for (const table of document.querySelectorAll('table')) {
+    const i = [...(table.rows[0]?.cells ?? [])].findIndex(c => /Sea temp/i.test(c.textContent));
+    if (i < 0) continue;
+    const rows = [...table.rows].slice(1).map(r => [r.cells[0]?.textContent, r.cells[i]?.textContent]);
+    if (rows.length > best.length) best = rows;
+  }
+  return best;
+};
+
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+let wavenet = 0;
 try {
-  const page = await browser.newPage();
-  try {
-    await page.goto(WAVENET, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    await page.waitForSelector(`a[href="${BUOYS.sout}"]`, { state: 'attached', timeout: 60000 });
-    for (const [key, href] of Object.entries(BUOYS)) {
-      const link = page.locator(`tr a[href="${href}"]`).first();
-      const cells = await link.evaluate(a => [...a.closest('tr').cells].map(c => c.textContent), null, { timeout: 15000 }).catch(() => []);
-      accept(key, number(cells.at(-1)), time(cells.join(' ')));
-    }
-  } catch (e) { problems.push('WaveNet: ' + e.message.split('\n')[0]); }
-  try {
-    await page.goto(FELIXSTOWE, { waitUntil: 'domcontentloaded', timeout: 60000 });
-    const row = await page.evaluate(() => {
-      for (const t of document.querySelectorAll('table')) {
-        const i = [...(t.rows[0]?.cells ?? [])].findIndex(c => /Sea Temp/i.test(c.textContent));
-        if (i >= 0 && t.rows[1]) return { t: t.rows[1].cells[i]?.textContent, at: t.rows[1].cells[0].textContent };
-      }
-      return {};
-    });
-    accept('feli', number(row.t), time(row.at));
-  } catch (e) { problems.push('Felixstowe: ' + e.message.split('\n')[0]); }
+  for (const [key, path] of [...Object.entries(BUOYS), ['feli', '']]) {
+    const page = await browser.newPage();
+    try {
+      await page.goto(path ? WAVENET + path : FELIXSTOWE, { waitUntil: 'domcontentloaded', timeout: 60000 });
+      if (path) await page.waitForFunction(() => /\d\d-[A-Z][a-z]{2}-\d\d\s+\d\d:\d\d/.test(document.querySelector('[role=tabpanel] table, .tab-pane table')?.textContent ?? ''), null, { timeout: 25000 }).catch(() => {});
+      const before = problems.length;
+      merge(key, await page.evaluate(readTable));
+      if (path && problems.length === before) wavenet++;
+    } catch (e) { problems.push(`${key}: ${e.message.split('\n')[0]}`); }
+    await page.close();
+  }
 } finally { await browser.close(); }
 
-await writeFile(FILE, JSON.stringify(next, null, 1) + '\n');
+await writeFile(FILE, '{\n' + Object.entries(data).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n') + '\n}\n');
 problems.forEach(p => console.log('::warning::' + p));
-// Only fail (GitHub then emails you) when a whole site gave nothing, not for one quiet buoy.
-const stale = k => Date.now() - new Date(next[k].at) > 6 * 36e5;
-if (Object.keys(BUOYS).every(stale)) process.exitCode = 1;
+// Only fail (GitHub then emails you) when every WaveNet buoy came back empty.
+if (!wavenet) process.exitCode = 1;
