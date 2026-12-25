@@ -16,3 +16,5 @@ Page: https://stuartdrew.github.io/swim-temps/
 GitHub can start scheduled jobs late when it is busy. The next run fills in any readings that were missed for the other buoys. Felixstowe and Sizewell only offer their newest reading, so they can have gaps.
 
 Data: Cefas WaveNet and the National Network of Regional Coastal Monitoring Programmes. Readings are not quality-controlled.
+
+Tides come from `site/tides.json`, which runs to the end of 2031. It is made by `scripts/make-tides.mjs` from TICON-4 tidal constants (CC BY 4.0) for Cromer and Lowestoft. The page adds a fixed number of minutes for each beach.
